@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, abort, redirect, render_template, url_for
 
 app = Flask(__name__)
 
@@ -32,6 +32,14 @@ pokedex = [
 @app.route('/')
 def index():
   return render_template('index.html', title='Pokemon Home Page', pokedex=pokedex)
+
+@app.route('/pokedex/delete/<code>', methods=['POST'])
+def delete_pokemon(code):
+  pokemon = next((pokemon for pokemon in pokedex if pokemon['code'] == code), None)
+  if pokemon is None:
+    abort(404)
+  pokedex.remove(pokemon)
+  return redirect(url_for('index'))
 
 @app.route('/pokedex/new')
 def new_pokemon():
